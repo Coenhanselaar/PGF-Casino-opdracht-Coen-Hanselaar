@@ -1,4 +1,5 @@
 import random
+from games.helpers import ask_for_bet
 
 def show_roulette_options():
     choice = int(input(
@@ -12,21 +13,7 @@ def show_roulette_options():
     return choice
 
 
-def ask_for_bet(balance):
-    while True:
-        try:
-            bet_amount = float(input("Hoe veel wilt u inzetten: €"))
-        except ValueError:
-            print('Ongeldige invoer. Voer een getal in')
-            continue
-        if bet_amount > balance:
-            print('Onvoldoende saldo. Probeer opnieuw')
-        elif bet_amount <= 0:
-            print('Ongeldige invoer. Inzet moet groter zijn dan €0')
-        else:
-            return bet_amount
-
-def determine_win(choice, color, odd_even):
+def determine_win(choice: int, color, odd_even):
     won = False
 
     if choice == 1 and color == 'rood':
@@ -44,8 +31,6 @@ def play_roulette(balance):
     print(
         'Welkom bij de Roulette tafel\n'
     )
-    #rondeteller is nu 'overbodig'
-    round_number = 1
 
     while True:
         if balance <= 0:
@@ -86,8 +71,6 @@ def play_roulette(balance):
         profit = bet_amount * 2 if won else 0
         balance = balance - bet_amount + profit
         print(f"De bal valt op {color} ({spin})")
-
-        round_number += 1
         print('Gefeliciteerd, u heeft gewonnen!' if won else 'Helaas, u heeft verloren.')
         print(f"Uw nieuwe saldo is: €{balance:.2f}")
 

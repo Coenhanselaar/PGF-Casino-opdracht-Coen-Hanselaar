@@ -1,5 +1,6 @@
 from datetime import date
 from games.roulette import play_roulette
+from games.fruitmachine import play_fruitmachine
 
 #Constanten
 
@@ -154,8 +155,7 @@ def main():
                     game_choice = int(input('maak uw keuze: ').strip())
                     match game_choice:
                         case 1:
-                        # start fruitmachine
-                            pass
+                            remaining_balance = play_fruitmachine(remaining_balance)
                         case 2:
                             remaining_balance = play_roulette(remaining_balance)
                         case 0:
