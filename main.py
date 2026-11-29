@@ -10,18 +10,19 @@ COST_PER_GAME = 5.0
 MIN_AGE = 18
 DIVIDER = '-'
 
-# Testwaardes
-
-# first_name ='John'
-# last_name = 'Doe'
-# date_of_birth = '10-10-2001'
-# gender = 'M'
 def check_age(date_of_birth):
     today = date.today()
-    birth_day, birth_month, birth_year = date_of_birth.split("-")
-    birth_day = int(birth_day)
-    birth_month = int(birth_month)
-    birth_year = int(birth_year)
+    try:
+        birth_day, birth_month, birth_year = date_of_birth.split("-")
+        birth_day = int(birth_day)
+        birth_month = int(birth_month)
+        birth_year = int(birth_year)
+        date_check = date(birth_year,birth_month, birth_day)
+        if date_check > today:
+            raise ValueError
+    except ValueError:
+        print('Voer een geldige geboortedatum in.')
+        return None
     age = today.year - birth_year
     if birth_month > today.month:
         age -= 1
@@ -116,43 +117,81 @@ def show_account (salutation, date_of_birth, age):
 def main():
     print("Welkom bij Casino de Gouden Driehoek\n")
     print(DIVIDER*35)
+
+    #persoonlijke informatie
+
     first_name =input('voer hier uw voornaam in: ').strip().capitalize()
     last_name = input('voer hier uw achternaam in: ').strip().capitalize()
     full_name = f'{first_name} {last_name}'
-    date_of_birth = input('Voer hier uw geboortedatum in (dd-mm-yyyy): ').strip()
-    #todo vaildatie van geboortedatum toevoegen. Er zijn nu nog onmogelijke datums mogelijk.
-    date_of_birth, age = check_age(date_of_birth)
+
+    while True:
+        date_of_birth = input('Voer hier uw geboortedatum in (dd-mm-yyyy): ').strip()
+        result = check_age(date_of_birth)
+        if result is not None:
+            date_of_birth, age = result
+            break
+
     gender = input('Voer hier uw geslacht in M/V/X: ').strip().upper()
     salutation = determine_salutation(full_name, gender)
-    starting_budget = float(input('Wat is uw startbudget: €').strip())
-    number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel): ').strip())
-    #todo negatieve waarde invoer is mogelijk, waardoor je meer budget krijgt.
-    #todo hoe kan ik hier de invoer valideren?
+
+    #financiële informatie
+    while True:
+        try:
+            starting_budget = float(input('Wat is uw startbudget: €').strip())
+            if starting_budget <= 0:
+                raise ValueError
+        except ValueError:
+            print('Ongeldige invoer. Probeer opnieuw')
+            continue
+        break
+
+    while True:
+        try:
+            number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel): ').strip())
+            if number_of_games <= 0:
+                raise ValueError
+        except ValueError:
+            print('Ongeldige invoer. Probeer opnieuw')
+            continue
+        break
+
     buy_in_costs = COST_PER_GAME * number_of_games
     total_fixed_costs = ENTRANCE_FEE + CONSUMPTION_COST + buy_in_costs
     remaining_balance = starting_budget - total_fixed_costs
     show_welcome_message(starting_budget,total_fixed_costs, remaining_balance, salutation)
-    overview_costs = input('Wilt u nog een apart kostenoverzicht (Y/N)?').strip().upper()
+    while True:
+        overview_costs = input('Wilt u nog een apart kostenoverzicht (Y/N)?').strip().upper()
+        if overview_costs in ('Y','N'):
+            break
     if overview_costs == 'Y':
         show_cost_overview(full_name, date_of_birth, buy_in_costs, number_of_games)
 
     if remaining_balance <= 0:
         exit(1)
 
-    #todo: Maximaal 5 spellen toestaan.
+    #todo: Maximaal 5 spellen toestaan. aantal gespeelde spellen koppelen aan keuze vooral.
     while True:
         if remaining_balance <= 0:
             print("U heeft geen saldo meer.")
             break
         show_main_menu()
-        choice = int(input('Maak uw keuze: ').strip())
+        try:
+            choice = int(input('Maak uw keuze: ').strip())
+        except ValueError:
+            print('Ongeldige invoer. Probeer opnieuw')
+            continue
+
         match choice:
             case 1:
                 while True:
                     if remaining_balance <= 0:
                         break
                     show_games_menu()
-                    game_choice = int(input('maak uw keuze: ').strip())
+                    try:
+                        game_choice = int(input('maak uw keuze: ').strip())
+                    except ValueError:
+                        print('Ongeldige invoer. Probeer opnieuw')
+                        continue
                     match game_choice:
                         case 1:
                             remaining_balance = play_fruitmachine(remaining_balance)
