@@ -108,9 +108,9 @@ def show_balance(balance):
     print(f'Uw huidige saldo is: €{balance:.2f}')
 def show_account (salutation, date_of_birth, age):
     print(
-        f'{salutation}'
-        f'Geboortedatum: {date_of_birth}'
-        f'Leeftijd: {age}'
+        f'{salutation}\n'
+        f'Geboortedatum: {date_of_birth}\n'
+        f'Leeftijd: {age}\n'
     )
 def main():
     print("Welkom bij Casino de Gouden Driehoek\n")
@@ -167,8 +167,7 @@ def main():
                 show_balance(remaining_balance)
                 continue
             case 3:
-                # account overzicht
-                pass
+                show_account(salutation, date_of_birth, age)
             case 0:
                 print('Tot ziens!')
                 break
