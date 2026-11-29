@@ -36,8 +36,11 @@ def play_roulette(balance):
         if balance <= 0:
             print("U heeft geen saldo meer. Het spel wordt beëindigd")
             break
-        choice = show_roulette_options()
-
+        try:
+            choice = show_roulette_options()
+        except ValueError:
+            print('Ongeldige keuze. Probeer opnieuw')
+            continue
         match choice:
             case 0:
                 print("Tot ziens!")

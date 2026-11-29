@@ -39,6 +39,9 @@ def play_fruitmachine(balance):
         continue_playing = input('Druk op Enter om te spelen of typ "stop" om terug te gaan: ').strip().lower()
         if continue_playing == 'stop':
             return balance
+        elif continue_playing != '':
+            print('Ongeldige invoer. Druk op Enter of typ "stop".')
+            continue
         bet_amount = ask_for_bet(balance)
         balance = balance - bet_amount
         roll_1, roll_2, roll_3 = determine_rolls()
