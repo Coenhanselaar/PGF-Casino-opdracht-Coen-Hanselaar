@@ -7,7 +7,6 @@ ENTRANCE_FEE = 15.0
 CONSUMPTION_COST = 2.5
 COST_PER_GAME = 5.0
 MIN_AGE = 18
-CURRENT_YEAR = date.today().year
 DIVIDER = '-'
 
 # Testwaardes
@@ -17,16 +16,21 @@ DIVIDER = '-'
 # date_of_birth = '10-10-2001'
 # gender = 'M'
 def check_age(date_of_birth):
+    today = date.today()
     birth_day, birth_month, birth_year = date_of_birth.split("-")
     birth_day = int(birth_day)
     birth_month = int(birth_month)
     birth_year = int(birth_year)
-    age = CURRENT_YEAR - birth_year
+    age = today.year - birth_year
+    if birth_month > today.month:
+        age -= 1
+    elif birth_month == today.month:
+        if birth_day > today.day:
+            age -= 1
     if age < MIN_AGE:
         print(f'Toegang geweigerd. U bent onder de 18.')
         exit(1)
-    return date_of_birth
-
+    return date_of_birth, age
 
 def determine_salutation(full_name, gender):
     if gender == 'M':
@@ -102,7 +106,12 @@ def show_games_menu():
     )
 def show_balance(balance):
     print(f'Uw huidige saldo is: €{balance:.2f}')
-
+def show_account (salutation, date_of_birth, age):
+    print(
+        f'{salutation}'
+        f'Geboortedatum: {date_of_birth}'
+        f'Leeftijd: {age}'
+    )
 def main():
     print("Welkom bij Casino de Gouden Driehoek\n")
     print(DIVIDER*35)
@@ -110,13 +119,14 @@ def main():
     last_name = input('voer hier uw achternaam in: ').strip().capitalize()
     full_name = f'{first_name} {last_name}'
     date_of_birth = input('Voer hier uw geboortedatum in (dd-mm-yyyy): ').strip()
-    date_of_birth = check_age(date_of_birth)
+    #todo vaildatie van geboortedatum toevoegen. Er zijn nu nog onmogelijke datums mogelijk.
+    date_of_birth, age = check_age(date_of_birth)
     gender = input('Voer hier uw geslacht in M/V/X: ').strip().upper()
     salutation = determine_salutation(full_name, gender)
     starting_budget = float(input('Wat is uw startbudget: €').strip())
     number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel): ').strip())
     #todo negatieve waarde invoer is mogelijk, waardoor je meer budget krijgt.
-    #TODO hoe kan ik hier de invoer valideren?
+    #todo hoe kan ik hier de invoer valideren?
     buy_in_costs = COST_PER_GAME * number_of_games
     total_fixed_costs = ENTRANCE_FEE + CONSUMPTION_COST + buy_in_costs
     remaining_balance = starting_budget - total_fixed_costs
@@ -128,7 +138,7 @@ def main():
     if remaining_balance <= 0:
         exit(1)
 
-    #TODO: Maximaal 5 spellen toestaan.
+    #todo: Maximaal 5 spellen toestaan.
     while True:
         if remaining_balance <= 0:
             print("U heeft geen saldo meer.")
