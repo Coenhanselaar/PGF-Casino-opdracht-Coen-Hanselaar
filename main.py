@@ -147,14 +147,14 @@ def main():
 
     while True:
         try:
-            number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel): ').strip())
-            if number_of_games <= 0:
+            number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel, max. 5 spellen): ').strip())
+            if number_of_games < 1 or number_of_games > 5:
                 raise ValueError
         except ValueError:
             print('Ongeldige invoer. Probeer opnieuw')
             continue
         break
-
+    games_played = 0
     buy_in_costs = COST_PER_GAME * number_of_games
     total_fixed_costs = ENTRANCE_FEE + CONSUMPTION_COST + buy_in_costs
     remaining_balance = starting_budget - total_fixed_costs
@@ -169,7 +169,7 @@ def main():
     if remaining_balance <= 0:
         exit(1)
 
-    #todo: Maximaal 5 spellen toestaan. aantal gespeelde spellen koppelen aan keuze vooral.
+
     while True:
         if remaining_balance <= 0:
             print("U heeft geen saldo meer.")
@@ -186,6 +186,10 @@ def main():
                 while True:
                     if remaining_balance <= 0:
                         break
+                    if games_played >= number_of_games:
+                        print('U heeft al uw gekochte speelsessies gebruikt')
+                        break
+                    print(f'Resterende speelsessies: {number_of_games - games_played}')
                     show_games_menu()
                     try:
                         game_choice = int(input('maak uw keuze: ').strip())
@@ -194,8 +198,10 @@ def main():
                         continue
                     match game_choice:
                         case 1:
+                            games_played += 1
                             remaining_balance = play_fruitmachine(remaining_balance)
                         case 2:
+                            games_played += 1
                             remaining_balance = play_roulette(remaining_balance)
                         case 0:
                             break
