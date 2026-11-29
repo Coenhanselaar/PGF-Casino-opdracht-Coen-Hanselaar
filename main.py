@@ -17,7 +17,7 @@ def check_age(date_of_birth):
         birth_day = int(birth_day)
         birth_month = int(birth_month)
         birth_year = int(birth_year)
-        date_check = date(birth_year,birth_month, birth_day)
+        date_check = date(birth_year, birth_month, birth_day)
         if date_check > today:
             raise ValueError
     except ValueError:
@@ -34,6 +34,7 @@ def check_age(date_of_birth):
         exit(1)
     return date_of_birth, age
 
+
 def determine_salutation(full_name, gender):
     if gender == 'M':
         salutation = 'meneer '
@@ -43,7 +44,8 @@ def determine_salutation(full_name, gender):
         salutation = ''
     return f'{salutation}{full_name}'
 
-def show_welcome_message(starting_budget,total_fixed_costs,remaining_balance, salutation):
+
+def show_welcome_message(starting_budget, total_fixed_costs, remaining_balance, salutation):
     if remaining_balance > 0:
         greeting = "Welkom, "
         message = "Veel plezier!"
@@ -53,10 +55,9 @@ def show_welcome_message(starting_budget,total_fixed_costs,remaining_balance, sa
     print(
         '\n'
         'Casino de Gouden Driehoek\n'
+        f'{DIVIDER * 25}\n'
         '\n'
-        f'{DIVIDER*25}\n'
-
-        f"{greeting}{salutation}"
+        f"{greeting}{salutation}\n"
         f'\n'
         f'Startbudget: €{starting_budget:.2f}\n'
         f'Vaste kosten: €{total_fixed_costs:.2f}\n'
@@ -65,12 +66,13 @@ def show_welcome_message(starting_budget,total_fixed_costs,remaining_balance, sa
         f'{message}'
         '\n'
     )
+
+
 def show_cost_overview(full_name, date_of_birth, buy_in_costs, number_of_games):
     print(
         '\n'
         'Uw persoonlijk kostenoverzicht\n'
-        '\n'
-        f'{DIVIDER*30}\n'
+        f'{DIVIDER * 30}\n'
         '\n'
         f'{full_name}\n'
         f'{date_of_birth}\n'
@@ -80,26 +82,29 @@ def show_cost_overview(full_name, date_of_birth, buy_in_costs, number_of_games):
         f'Buy-in kosten: €{buy_in_costs:.2f} - {number_of_games} spellen\n'
 
     )
+
+
 def show_main_menu():
     print(
         '\n'
         'Casino de Gouden Driehoek - hoofdmenu\n'
+        f'{DIVIDER * 37}\n'
         '\n'
-        f'{DIVIDER*30}\n'
-       
         'Maak uw keuze: \n'
         '1 - Spellen\n'
         '2 - Saldo\n'
         '3 - Account\n'
         '0 - Stop\n'
     )
+
+
 def show_games_menu():
     print(
         '\n'
         'Casino de Gouden Driehoek - Spellen'
         '\n'
-        f'{DIVIDER*35}\n'
-
+        f'{DIVIDER * 35}\n'
+        '\n'
         'Maak uw keuze: \n'
         '1 - Fruitmachine\n'
         '2 - Roulette\n'
@@ -108,20 +113,24 @@ def show_games_menu():
     )
 def show_balance(balance):
     print(f'Uw huidige saldo is: €{balance:.2f}')
+
+
 def show_account (salutation, date_of_birth, age):
     print(
         f'{salutation}\n'
         f'Geboortedatum: {date_of_birth}\n'
         f'Leeftijd: {age}\n'
     )
+
+
 def main():
-    print("Welkom bij Casino de Gouden Driehoek\n")
-    print(DIVIDER*35)
+    print("\nWelkom bij Casino de Gouden Driehoek")
+    print(f'{DIVIDER * 36}\n')
 
     #persoonlijke informatie
 
-    first_name =input('voer hier uw voornaam in: ').strip().capitalize()
-    last_name = input('voer hier uw achternaam in: ').strip().capitalize()
+    first_name =input('Voer hier uw voornaam in: ').strip().capitalize()
+    last_name = input('Voer hier uw achternaam in: ').strip().capitalize()
     full_name = f'{first_name} {last_name}'
 
     while True:
@@ -135,6 +144,7 @@ def main():
     salutation = determine_salutation(full_name, gender)
 
     #financiële informatie
+
     while True:
         try:
             starting_budget = float(input('Wat is uw startbudget: €').strip())
@@ -176,7 +186,7 @@ def main():
             break
         show_main_menu()
         try:
-            choice = int(input('Maak uw keuze: ').strip())
+            choice = int(input('Uw keuze: ').strip())
         except ValueError:
             print('Ongeldige invoer. Probeer opnieuw')
             continue
@@ -187,12 +197,12 @@ def main():
                     if remaining_balance <= 0:
                         break
                     if games_played >= number_of_games:
-                        print('U heeft al uw gekochte speelsessies gebruikt')
+                        print('\nU heeft al uw gekochte speelsessies gebruikt')
                         break
-                    print(f'Resterende speelsessies: {number_of_games - games_played}')
+                    print(f'\nResterende speelsessies: {number_of_games - games_played}\n')
                     show_games_menu()
                     try:
-                        game_choice = int(input('maak uw keuze: ').strip())
+                        game_choice = int(input('Uw keuze: ').strip())
                     except ValueError:
                         print('Ongeldige invoer. Probeer opnieuw')
                         continue
@@ -206,7 +216,7 @@ def main():
                         case 0:
                             break
                         case _:
-                            print('ongeldige keuze')
+                            print('Ongeldige keuze. Probeer opnieuw.')
                             continue
             case 2:
                 show_balance(remaining_balance)
@@ -214,10 +224,10 @@ def main():
             case 3:
                 show_account(salutation, date_of_birth, age)
             case 0:
-                print('Tot ziens!')
+                print('Tot ziens!\n')
                 break
             case _:
-                print("ongeldige keuze")
+                print("Ongeldige keuze. Probeer opnieuw.")
                 continue
 
     print(f"Uw definitieve eindsaldo is: €{remaining_balance:.2f}")

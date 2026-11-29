@@ -1,6 +1,10 @@
 import random
 from games.helpers import ask_for_bet
 
+
+DIVIDER = '-'
+
+
 def show_roulette_options():
     choice = int(input(
         'Maak uw keuze: \n'
@@ -29,8 +33,9 @@ def determine_win(choice: int, color, odd_even):
 
 def play_roulette(balance):
     print(
-        'Welkom bij de Roulette tafel\n'
-    )
+        '\nCasino de Gouden driehoek - Roulette tafel')
+    print(f'{DIVIDER * 42}\n')
+    '\n'
 
     while True:
         if balance <= 0:
@@ -54,7 +59,7 @@ def play_roulette(balance):
             case 4:
                 print("U Kiest oneven.")
             case _:
-                print("ongeldige keuze")
+                print("Ongeldige keuze. Probeer opnieuw")
                 continue
 
         bet_amount = ask_for_bet(balance)
@@ -73,8 +78,9 @@ def play_roulette(balance):
         won = determine_win(choice, color, odd_even)
         profit = bet_amount * 2 if won else 0
         balance = balance - bet_amount + profit
-        print(f"De bal valt op {color} ({spin})")
+        print(f"\nDe bal valt op {color} ({spin})")
         print('Gefeliciteerd, u heeft gewonnen!' if won else 'Helaas, u heeft verloren.')
-        print(f"Uw nieuwe saldo is: €{balance:.2f}")
+        '\n'
+        print(f"\nUw nieuwe saldo is: €{balance:.2f}\n")
 
     return balance

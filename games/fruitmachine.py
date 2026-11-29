@@ -33,8 +33,7 @@ def play_fruitmachine(balance):
         print(
             'Casino de Gouden Driehoek - Fruitmachine\n'
             f'{DIVIDER*40}\n'
-            f'Huidige Saldo: €{balance:.2f}\n'
-            '\n'
+            f'\nHuidige Saldo: €{balance:.2f}\n'
         )
         continue_playing = input('Druk op Enter om te spelen of typ "stop" om terug te gaan: ').strip().lower()
         if continue_playing == 'stop':
@@ -45,16 +44,19 @@ def play_fruitmachine(balance):
         bet_amount = ask_for_bet(balance)
         balance = balance - bet_amount
         roll_1, roll_2, roll_3 = determine_rolls()
+        print('\n')
         print(roll_1, roll_2, roll_3)
+        print('\n')
         payout = determine_payout(roll_1, roll_2, roll_3,bet_amount)
         balance += payout
         if payout > bet_amount:
             print('U heeft gewonnen!')
         elif payout == bet_amount:
-            print('Twee gelijk. Inzet terug')
+            print('Twee gelijk. Inzet terug\n')
         else:
             print('U heeft verloren...')
-        print(f'Uw nieuwe balans is: €{balance:.2f}')
+            '\n'
+        print(f'Uw nieuwe balans is: €{balance:.2f}\n')
 
 
 
