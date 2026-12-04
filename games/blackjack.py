@@ -102,13 +102,13 @@ def play_blackjack(balance):
         show_hand('Dealer hand', dealer_hand)
         while calculate_hand_value(dealer_hand) < 17:
             card = draw_card(deck, dealer_hand)
-            print(f'Dealer trekt: {card}')
+            print(f'\nDealer trekt: {card}')
             show_hand("Dealer hand", dealer_hand)
             print(f'Dealer totaal: {calculate_hand_value(dealer_hand)}')
 
         player_total = calculate_hand_value(player_hand)
         dealer_total = calculate_hand_value(dealer_hand)
-        print(f'\nUw eindtotaal: {player_total}\n')
+        print(f'\nUw eindtotaal: {player_total}')
         print(f'Dealer eindtotaal: {dealer_total}\n')
         if dealer_total > 21:
             print('Dealer is BUST. U heeft gewonnen!')

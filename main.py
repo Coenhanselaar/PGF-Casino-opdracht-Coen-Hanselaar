@@ -1,6 +1,7 @@
 from datetime import date
 from games.roulette import play_roulette
 from games.fruitmachine import play_fruitmachine
+from games.blackjack import play_blackjack
 
 #Constanten
 
@@ -108,9 +109,12 @@ def show_games_menu():
         'Maak uw keuze: \n'
         '1 - Fruitmachine\n'
         '2 - Roulette\n'
+        '3 - Blackjack\n'
         '0 - Terug\n'
 
     )
+
+
 def show_balance(balance):
     print(f'Uw huidige saldo is: €{balance:.2f}')
 
@@ -213,18 +217,23 @@ def main():
                         case 2:
                             games_played += 1
                             remaining_balance = play_roulette(remaining_balance)
+                        case 3:
+                            games_played += 1
+                            remaining_balance = play_blackjack(remaining_balance)
                         case 0:
                             break
                         case _:
                             print('Ongeldige keuze. Probeer opnieuw.')
                             continue
             case 2:
+                print()
                 show_balance(remaining_balance)
                 continue
             case 3:
+                print()
                 show_account(salutation, date_of_birth, age)
             case 0:
-                print('Tot ziens!\n')
+                print('\nTot ziens!\n')
                 break
             case _:
                 print("Ongeldige keuze. Probeer opnieuw.")
