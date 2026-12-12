@@ -43,13 +43,19 @@ def determine_salutation(full_name, gender):
     return f'{salutation}{full_name}'
 
 
-def initialize_player(total_cost):
-    global current_player
-
+def ask_full_name():
     first_name = input('Voer uw voornaam in: ').strip().capitalize()
     last_name = input('Voer uw achternaam in: ').strip().capitalize()
+    return f'{first_name} {last_name}'
 
-    full_name = f'{first_name} {last_name}'
+
+def initialize_player(total_cost):
+    global current_player
+    global players
+
+    players = create_start_players()
+
+    full_name = ask_full_name()
     current_player = full_name
 
     if full_name in players:
@@ -70,11 +76,10 @@ def initialize_player(total_cost):
 def create_account(total_cost, name=None):
     global current_player
     if name is None:
-        first_name = input('Voer hier uw voornaam in: ').strip().capitalize()
-        last_name = input('Voer hier uw achternaam in: ').strip().capitalize()
-        full_name = f'{first_name} {last_name}'
+        full_name = ask_full_name()
     else:
         full_name = name
+
     if full_name in players:
         print('Dit account bestaat al. Gebruik "Wissel account" om het te openen')
         return
@@ -164,3 +169,58 @@ def show_all_players():
         print(f'{naam}: €{profiel["saldo"]:.2f}')
 
 
+def switch_account():
+    global current_player
+    full_name = ask_full_name()
+
+    if full_name in players:
+        current_player = full_name
+    else:
+        print('Account bestaat niet. Kies een geldig account.')
+        return
+
+def remove_account():
+    global current_player
+
+    if len(players) == 1:
+        print("Er is maar één geldig account. Verwijderen is niet mogelijk")
+        return
+
+    full_name = ask_full_name()
+
+    if full_name not in players:
+        print("Account bestaat niet. Voer een bestaand account in")
+        return
+
+    del players[full_name]
+    print(f'Account {full_name} is verwijderd.')
+
+    if full_name == current_player:
+        current_player = list(players.keys())[0]
+
+#TODO als actieve account verwijderd wordt, moet er terug verwezen worden naar initialize_player
+
+def create_start_players():
+    return {
+        "Kees Klaploper": {
+            "naam": "Kees Klaploper",
+            "geboortedatum": "10-10-1950",
+            "gender": "M",
+            "saldo": 500.00,
+            "gespeelde_spellen": {}
+        },
+        "Ziggy Zakgeld": {
+            "naam": "Ziggy Zakgeld",
+            "geboortedatum": "12-12-2008",
+            "gender": "X",
+            "saldo": 200.00,
+            "gespeelde_spellen": {}
+        },
+        "Francien Flappen": {
+            "naam": "Francien Flappen",
+            "geboortedatum": "30-11-1948",
+            "gender": "V",
+            "saldo": 20000.00,
+            "gespeelde_spellen": {}
+        }
+    }
