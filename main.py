@@ -134,7 +134,11 @@ def main():
                             switch_account()
                             remaining_balance = get_current_balance()
                         case 4:
-                            remove_account()
+                            account_removed = remove_account()
+                            if account_removed:
+                                initialize_player(total_fixed_costs)
+                                remaining_balance = get_current_balance()
+                                break
                             remaining_balance = get_current_balance()
                         case 0:
                             break

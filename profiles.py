@@ -50,21 +50,30 @@ def ask_full_name():
 def initialize_player(total_cost):
     global current_player
     global players
-
-    players = create_start_players()
+    if len(players) == 0:
+        players = create_start_players()
 
     full_name = ask_full_name()
-    current_player = full_name
 
     if full_name in players:
         profile = players[full_name]
+        while True:
+            password_check = input('Voer het wachtwoord in: ')
+            if password_check == profile["wachtwoord"]:
+                current_player = full_name
+                print(f'U bent nu ingelogd als {current_player}.\n')
+                break
+            else:
+                print('Onjuist wachtwoord. Probeer opnieuw.\n')
+                continue
+
         balance = profile["saldo"]
         salutation = determine_salutation(full_name, profile["gender"])
         print(
             '\n'
             'Casino de Gouden Driehoek\n'
             f'{DIVIDER * 25}\n'
-            f'Welkom terug, {salutation}!\n'
+            f'\nWelkom terug, {salutation}!\n'
             f'Uw huidige saldo: €{balance:.2f}\n'
         )
     else:
@@ -91,7 +100,16 @@ def create_account(total_cost, name=None):
 
     gender = input('Voer hier uw geslacht in M/V/X: ').strip().upper()
     salutation = determine_salutation(full_name, gender)
-
+    while True:
+        password = input('Voer hier uw wachtwoord in: ').strip()
+        password_check = input('Herhaal het wachtwoord: ').strip()
+        try:
+            if not password or password != password_check:
+                raise ValueError
+        except ValueError:
+            print('Wachtwoord mag niet leeg zijn en beide invoeren moeten overeenkomen.\n')
+            continue
+        break
     while True:
         try:
             starting_budget = float(input('Wat is uw startbudget: €').strip())
@@ -106,7 +124,9 @@ def create_account(total_cost, name=None):
     profile = {
         "naam": full_name,
         "geboortedatum": date_of_birth,
+        "leeftijd": age,
         "gender": gender,
+        "wachtwoord": password,
         "saldo": balance,
         "gespeelde_spellen": {}
     }
@@ -184,14 +204,25 @@ def show_all_players():
 
 def switch_account():
     global current_player
+    if len(players) == 1:
+        print('Er is maar één account aanwezig. Wisselen is niet mogelijk\n')
+        return
     full_name = ask_full_name()
-
+    if full_name == current_player:
+        print(f'U bent al ingelogd als {current_player}')
+        return
     if full_name in players:
-        current_player = full_name
-        print(f'U bent nu ingelogd als {current_player}.\n')
+        profile = players[full_name]
+        password_check = input('Voer het wachtwoord in: ')
+        if password_check == profile["wachtwoord"]:
+            current_player = full_name
+            print(f'U bent nu ingelogd als {current_player}.\n')
+        else:
+            print('Onjuist wachtwoord. Account is niet gewijzigd.\n')
+            return
     else:
         print('Account bestaat niet. Kies een geldig account.\n')
-        return
+
 
 
 def remove_account():
@@ -207,33 +238,47 @@ def remove_account():
         print("Account bestaat niet. Voer een bestaand account in\n")
         return
 
-    del players[full_name]
-    print(f'Account {full_name} is verwijderd.\n')
+    profile = players[full_name]
+    password_check = input('Voer het wachtwoord in: ')
+
+    if password_check == profile["wachtwoord"]:
+        del players[full_name]
+        print(f'Account {full_name} is verwijderd.\n')
+    else:
+        print('Onjuist wachtwoord. Account is niet verwijderd.\n')
+        return
 
     if full_name == current_player:
-        current_player = list(players.keys())[0]
-
+        print('Actief account verwijderd. Log in met een ander account, of maak een account aan')
+        current_player = None
+        return True
 
 def create_start_players():
     return {
         "Kees Klaploper": {
             "naam": "Kees Klaploper",
             "geboortedatum": "10-10-1950",
+            "leeftijd": 76,
             "gender": "M",
+            "wachtwoord": "Welkom123",
             "saldo": 500.00,
             "gespeelde_spellen": {}
         },
         "Ziggy Zakgeld": {
             "naam": "Ziggy Zakgeld",
             "geboortedatum": "12-12-2008",
+            "leeftijd": 18,
             "gender": "X",
+            "wachtwoord": "papasgeld",
             "saldo": 200.00,
             "gespeelde_spellen": {}
         },
         "Francien Flappen": {
             "naam": "Francien Flappen",
             "geboortedatum": "30-11-1948",
+            "leeftijd": 78,
             "gender": "V",
+            "wachtwoord": "Flappentappen",
             "saldo": 20000.00,
             "gespeelde_spellen": {}
         }
