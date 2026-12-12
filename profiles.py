@@ -1,7 +1,5 @@
 from datetime import date
-
-MIN_AGE = 18
-DIVIDER = '-'
+from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME, MIN_AGE, DIVIDER
 
 
 players = {}
@@ -28,7 +26,7 @@ def check_age(date_of_birth):
         if birth_day > today.day:
             age -= 1
     if age < MIN_AGE:
-        print(f'Toegang geweigerd. U bent onder de 18.')
+        print(f'Toegang geweigerd. U bent onder de 18.\n')
         exit(1)
     return date_of_birth, age
 
@@ -81,7 +79,7 @@ def create_account(total_cost, name=None):
         full_name = name
 
     if full_name in players:
-        print('Dit account bestaat al. Gebruik "Wissel account" om het te openen')
+        print('Dit account bestaat al. Gebruik "Wissel account" om het te openen\n')
         return
 
     while True:
@@ -97,10 +95,10 @@ def create_account(total_cost, name=None):
     while True:
         try:
             starting_budget = float(input('Wat is uw startbudget: €').strip())
-            if starting_budget <= 0:
+            if starting_budget <= total_cost + COST_PER_GAME:
                 raise ValueError
         except ValueError:
-            print('Ongeldige invoer. Probeer opnieuw')
+            print(f'Ongeldige invoer of te laag startbudget. U heeft meer dan €{total_cost + COST_PER_GAME:.2f} nodig.\n')
             continue
         break
 
@@ -115,9 +113,22 @@ def create_account(total_cost, name=None):
     players[full_name] = profile
     current_player = full_name
     show_welcome_message(starting_budget, total_cost, balance, salutation)
+    while True:
+        overview_costs = input('Wilt u nog een apart kostenoverzicht (Y/N)?').strip().upper()
+        if overview_costs in ('Y','N'):
+            break
+        print('ongeldige invoer. Kies "Y" of "N"')
+    if overview_costs == 'Y':
+        show_cost_overview(full_name, date_of_birth)
 
 
 def show_welcome_message(starting_budget, total_fixed_costs, remaining_balance, salutation):
+
+    # De controle op voldoende startbudget vindt eigenlijk al plaats in create_account().
+    # Een nieuwe speler moet voldoende budget hebben voor de vaste kosten en de startkosten van minimaal één spel om uberhaupt te starten.
+    # Hierdoor kan show_welcome_message() bij een nieuw account niet meer de melding 'Uw toegang is geweigerd' tonen.
+    # De oorspronkelijke controle blijft voorlopig behouden ter referentie.
+
     if remaining_balance > 0:
         greeting = "Welkom, "
         message = "Veel plezier!"
@@ -139,12 +150,14 @@ def show_welcome_message(starting_budget, total_fixed_costs, remaining_balance, 
         '\n'
     )
 
+
 def get_current_balance():
     return players[current_player]["saldo"]
 
 
 def update_current_balance(remaining_balance):
     players[current_player]["saldo"] = remaining_balance
+
 
 def register_played_games(game_name):
     played_games = players[current_player]["gespeelde_spellen"]
@@ -157,16 +170,16 @@ def register_played_games(game_name):
 
 def show_account():
     profile = players[current_player]
-    print(f'Uw naam: {profile["naam"]}\n')
-    print(f'Uw saldo: {profile["saldo"]:.2f}\n')
-    print(f'Uw gespeelde spellen: {profile["gespeelde_spellen"]}\n')
     print()
-    print(f'Beschikbare spelers: {list(players.keys())}')
+    print(f'Uw naam: {profile["naam"]}')
+    print(f'Uw saldo: €{profile["saldo"]:.2f}')
+    print(f'Uw gespeelde spellen: {profile["gespeelde_spellen"]}')
+    print(f'Beschikbare spelers: {list(players.keys())}\n')
 
 
 def show_all_players():
     for naam, profiel in players.items():
-        print(f'{naam}: €{profiel["saldo"]:.2f}')
+        print(f'{naam}: €{profiel["saldo"]:.2f}\n')
 
 
 def switch_account():
@@ -175,30 +188,31 @@ def switch_account():
 
     if full_name in players:
         current_player = full_name
+        print(f'U bent nu ingelogd als {current_player}.\n')
     else:
-        print('Account bestaat niet. Kies een geldig account.')
+        print('Account bestaat niet. Kies een geldig account.\n')
         return
+
 
 def remove_account():
     global current_player
 
     if len(players) == 1:
-        print("Er is maar één geldig account. Verwijderen is niet mogelijk")
+        print("Er is maar één geldig account. Verwijderen is niet mogelijk\n")
         return
 
     full_name = ask_full_name()
 
     if full_name not in players:
-        print("Account bestaat niet. Voer een bestaand account in")
+        print("Account bestaat niet. Voer een bestaand account in\n")
         return
 
     del players[full_name]
-    print(f'Account {full_name} is verwijderd.')
+    print(f'Account {full_name} is verwijderd.\n')
 
     if full_name == current_player:
         current_player = list(players.keys())[0]
 
-#TODO als actieve account verwijderd wordt, moet er terug verwezen worden naar initialize_player
 
 def create_start_players():
     return {
@@ -224,3 +238,15 @@ def create_start_players():
             "gespeelde_spellen": {}
         }
     }
+
+
+def show_cost_overview(full_name, date_of_birth):
+    total_cost = ENTRANCE_FEE + CONSUMPTION_COST
+    print()
+    print(f'Naam: {full_name}')
+    print(f'Geboortedatum: {date_of_birth}')
+    print(f'Entree: €{ENTRANCE_FEE:.2f}')
+    print(f'Consumptie: €{CONSUMPTION_COST:.2f}')
+    print(f'Totale vaste kosten: €{total_cost:.2f}')
+    print(f'Kosten per gestart spel: €{COST_PER_GAME:.2f}')
+    print()
