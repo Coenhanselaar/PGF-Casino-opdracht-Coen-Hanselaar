@@ -1,5 +1,5 @@
-from profiles import check_age, determine_salutation, show_welcome_message, initialize_player, get_current_balance, \
-    update_current_balance, register_played_games, show_all_players
+from profiles import initialize_player, get_current_balance, \
+    update_current_balance, register_played_games, show_all_players, switch_account, remove_account, create_account, show_account
 from games.roulette import play_roulette
 from games.fruitmachine import play_fruitmachine
 from games.blackjack import play_blackjack
@@ -9,7 +9,6 @@ from games.blackjack import play_blackjack
 ENTRANCE_FEE = 15.0
 CONSUMPTION_COST = 2.5
 COST_PER_GAME = 5.0
-MIN_AGE = 18
 DIVIDER = '-'
 
 
@@ -75,14 +74,6 @@ def show_account_menu():
 
 def show_balance(balance):
     print(f'Uw huidige saldo is: €{balance:.2f}')
-
-
-def show_account (salutation, date_of_birth, age):
-    print(
-        f'{salutation}\n'
-        f'Geboortedatum: {date_of_birth}\n'
-        f'Leeftijd: {age}\n'
-    )
 
 
 def main():
@@ -174,6 +165,7 @@ def main():
                 show_balance(remaining_balance)
                 continue
             case 3:
+                show_account()
                 while True:
                     show_account_menu()
                     try:
@@ -185,11 +177,14 @@ def main():
                         case 1:
                             show_all_players()
                         case 2:
-                            pass # maak nieuw account
+                            create_account(total_fixed_costs)
+                            remaining_balance = get_current_balance()
                         case 3:
-                            pass # wissel accounts
+                            switch_account()
+                            remaining_balance = get_current_balance()
                         case 4:
-                            pass # verwijder account
+                            remove_account()
+                            remaining_balance = get_current_balance()
                         case 0:
                             break
                         case _:
