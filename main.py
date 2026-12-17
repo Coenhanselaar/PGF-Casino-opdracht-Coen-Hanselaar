@@ -1,5 +1,6 @@
-import random
-#volledige random module geïmporteerd. mogelijk meer functies uit deze module nodig.
+from datetime import date
+from games.roulette import play_roulette
+from games.fruitmachine import play_fruitmachine
 
 #Constanten
 
@@ -7,163 +8,227 @@ ENTRANCE_FEE = 15.0
 CONSUMPTION_COST = 2.5
 COST_PER_GAME = 5.0
 MIN_AGE = 18
-CURRENT_YEAR = 2026
+DIVIDER = '-'
 
-# Testwaardes
+def check_age(date_of_birth):
+    today = date.today()
+    try:
+        birth_day, birth_month, birth_year = date_of_birth.split("-")
+        birth_day = int(birth_day)
+        birth_month = int(birth_month)
+        birth_year = int(birth_year)
+        date_check = date(birth_year, birth_month, birth_day)
+        if date_check > today:
+            raise ValueError
+    except ValueError:
+        print('Voer een geldige geboortedatum in.')
+        return None
+    age = today.year - birth_year
+    if birth_month > today.month:
+        age -= 1
+    elif birth_month == today.month:
+        if birth_day > today.day:
+            age -= 1
+    if age < MIN_AGE:
+        print(f'Toegang geweigerd. U bent onder de 18.')
+        exit(1)
+    return date_of_birth, age
 
-# first_name ='John'
-# last_name = 'Doe'
-# date_of_birth = '10-10-2001'
-# gender = 'M'
 
-#Onafhankelijke Variabelen
+def determine_salutation(full_name, gender):
+    if gender == 'M':
+        salutation = 'meneer '
+    elif gender == 'V':
+        salutation = 'mevrouw '
+    else:
+        salutation = ''
+    return f'{salutation}{full_name}'
 
-first_name =input('voer hier uw voornaam in: ').strip().capitalize()
-last_name = input('voer hier uw achternaam in: ').strip().capitalize()
-date_of_birth = input('Voer hier uw geboortedatum in (dd-mm-yyyy): ').strip()
-birth_day, birth_month, birth_year = date_of_birth.split("-")
-birth_day = int(birth_day)
-birth_month = int(birth_month)
-birth_year = int(birth_year)
-age = CURRENT_YEAR - birth_year
-#TODO hoe kan ik hier de invoer valideren?
-#TODO uitvinden hoe je een date.today() ophaald in python. voorlopig opgelost met een constante
-gender = input('Voer hier uw geslacht in M/V/X: ').strip().upper()
-starting_budget = float(input('Wat is uw startbudget: €').strip())
-number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel): ').strip())
 
-#afhankelijke variabelen
-buy_in_costs = COST_PER_GAME * number_of_games
-total_fixed_costs = ENTRANCE_FEE + CONSUMPTION_COST + buy_in_costs
-remaining_balance = starting_budget - total_fixed_costs
+def show_welcome_message(starting_budget, total_fixed_costs, remaining_balance, salutation):
+    if remaining_balance > 0:
+        greeting = "Welkom, "
+        message = "Veel plezier!"
+    else:
+        greeting = "Beste, "
+        message = "Uw toegang is geweigerd"
+    print(
+        '\n'
+        'Casino de Gouden Driehoek\n'
+        f'{DIVIDER * 25}\n'
+        '\n'
+        f"{greeting}{salutation}\n"
+        f'\n'
+        f'Startbudget: €{starting_budget:.2f}\n'
+        f'Vaste kosten: €{total_fixed_costs:.2f}\n'
+        f'Saldo: €{remaining_balance:.2f}\n'
+        '\n'
+        f'{message}'
+        '\n'
+    )
 
-#TODO: Maximaal 5 spellen toestaan.
 
-if remaining_balance > 0:
-    greeting = "Welkom, "
-    message = "Veel plezier!"
-else:
-    greeting = "Beste, "
-    message = "Uw toegang is geweigerd"
-if gender == 'M':
-    salutation = 'meneer '
-elif gender == 'V':
-    salutation = 'mevrouw '
-else:
-    salutation = ''
-#expres geen/lege aanhef bij elk andere invoer dan M of V.
-if age < MIN_AGE:
-    print(f'Toegang geweigerd. U bent onder de 18.')
-    exit(1)
+def show_cost_overview(full_name, date_of_birth, buy_in_costs, number_of_games):
+    print(
+        '\n'
+        'Uw persoonlijk kostenoverzicht\n'
+        f'{DIVIDER * 30}\n'
+        '\n'
+        f'{full_name}\n'
+        f'{date_of_birth}\n'
+        '\n'
+        f'Entree: €{ENTRANCE_FEE:.2f}\n'
+        f'Verplichte consumptie: €{CONSUMPTION_COST:.2f}\n'
+        f'Buy-in kosten: €{buy_in_costs:.2f} - {number_of_games} spellen\n'
 
-print(
-    '\n'
-    'Casino de Gouden Driehoek\n'
-    '\n'
-    '-------------------------\n'
-)
+    )
 
-print(
 
-    f"{greeting}{salutation}"
-    f'{first_name} {last_name}\n'
-    '\n'
-    f'Startbudget: €{starting_budget:.2f}\n'
-    f'Vaste kosten: €{total_fixed_costs:.2f}\n'
-    f'Saldo: €{remaining_balance:.2f}\n'
-    '\n'
-    f'{message}'
-    '\n'
-)
+def show_main_menu():
+    print(
+        '\n'
+        'Casino de Gouden Driehoek - hoofdmenu\n'
+        f'{DIVIDER * 37}\n'
+        '\n'
+        'Maak uw keuze: \n'
+        '1 - Spellen\n'
+        '2 - Saldo\n'
+        '3 - Account\n'
+        '0 - Stop\n'
+    )
 
-#Aparte overview voor alle gegevens. Vond ik zelf netter in een los overzicht.
-overview_costs = input('Wilt u nog een apart kostenoverzicht (Y/N)?').strip().upper()
-print(
-    '\n'
-    'Uw persoonlijk kostenoverzicht\n'
-    '\n'
-    '------------------------------\n'
-    '\n'
-    f'{first_name.upper()} {last_name.upper()}\n'
-    f'{date_of_birth}\n'
-    '\n'
-    f'Entree: €{ENTRANCE_FEE:.2f}\n'
-    f'Verplichte consumptie: €{CONSUMPTION_COST:.2f}\n'
-    f'Buy-in kosten: €{buy_in_costs:.2f} - {number_of_games} spellen\n'
-    if overview_costs == 'Y'
-    else ''
-)
-#todo meerdere spellen toevoegen. Koppelen aan gekozen aantal spellen? Anders een nieuwe constante kiezen
-if remaining_balance <= 0:
-    exit(1)
-print(
-    'Welkom bij de Roulette tafel\n'
-)
-round_number = 1
 
-while True:
-    if remaining_balance <= 0:
+def show_games_menu():
+    print(
+        '\n'
+        'Casino de Gouden Driehoek - Spellen'
+        '\n'
+        f'{DIVIDER * 35}\n'
+        '\n'
+        'Maak uw keuze: \n'
+        '1 - Fruitmachine\n'
+        '2 - Roulette\n'
+        '0 - Terug\n'
 
-        print("U heeft geen saldo meer. Het spel wordt beëindigd")
-        break
-    choice = int(input('Maak uw keuze: \n'
-                '1 - rood\n'
-                '2 - zwart\n'
-                '3 - even\n'
-                '4 - oneven\n'
-                '0 - Stop met spelen\n'
-    ).strip())
+    )
+def show_balance(balance):
+    print(f'Uw huidige saldo is: €{balance:.2f}')
 
-    match choice:
-        case 0:
-            print("Tot ziens!")
+
+def show_account (salutation, date_of_birth, age):
+    print(
+        f'{salutation}\n'
+        f'Geboortedatum: {date_of_birth}\n'
+        f'Leeftijd: {age}\n'
+    )
+
+
+def main():
+    print("\nWelkom bij Casino de Gouden Driehoek")
+    print(f'{DIVIDER * 36}\n')
+
+    #persoonlijke informatie
+
+    first_name =input('Voer hier uw voornaam in: ').strip().capitalize()
+    last_name = input('Voer hier uw achternaam in: ').strip().capitalize()
+    full_name = f'{first_name} {last_name}'
+
+    while True:
+        date_of_birth = input('Voer hier uw geboortedatum in (dd-mm-yyyy): ').strip()
+        result = check_age(date_of_birth)
+        if result is not None:
+            date_of_birth, age = result
             break
-        case 1:
-            print("U kiest rood.")
-        case 2:
-            print("U kiest zwart.")
-        case 3:
-            print("U kiest even.")
-        case 4:
-            print("U Kiest oneven.")
-        case _:
-            print("ongeldige keuze")
+
+    gender = input('Voer hier uw geslacht in M/V/X: ').strip().upper()
+    salutation = determine_salutation(full_name, gender)
+
+    #financiële informatie
+
+    while True:
+        try:
+            starting_budget = float(input('Wat is uw startbudget: €').strip())
+            if starting_budget <= 0:
+                raise ValueError
+        except ValueError:
+            print('Ongeldige invoer. Probeer opnieuw')
+            continue
+        break
+
+    while True:
+        try:
+            number_of_games = int(input('Hoe veel spellen gaat u spelen (€5,- per spel, max. 5 spellen): ').strip())
+            if number_of_games < 1 or number_of_games > 5:
+                raise ValueError
+        except ValueError:
+            print('Ongeldige invoer. Probeer opnieuw')
+            continue
+        break
+    games_played = 0
+    buy_in_costs = COST_PER_GAME * number_of_games
+    total_fixed_costs = ENTRANCE_FEE + CONSUMPTION_COST + buy_in_costs
+    remaining_balance = starting_budget - total_fixed_costs
+    show_welcome_message(starting_budget,total_fixed_costs, remaining_balance, salutation)
+    while True:
+        overview_costs = input('Wilt u nog een apart kostenoverzicht (Y/N)?').strip().upper()
+        if overview_costs in ('Y','N'):
+            break
+    if overview_costs == 'Y':
+        show_cost_overview(full_name, date_of_birth, buy_in_costs, number_of_games)
+
+    if remaining_balance <= 0:
+        exit(1)
+
+
+    while True:
+        if remaining_balance <= 0:
+            print("U heeft geen saldo meer.")
+            break
+        show_main_menu()
+        try:
+            choice = int(input('Uw keuze: ').strip())
+        except ValueError:
+            print('Ongeldige invoer. Probeer opnieuw')
             continue
 
-    bet_amount = float(input("Hoe veel wilt u inzetten: €"))
-    #TODO traceback error. lege waarde kan niet omgezet worden naar float
+        match choice:
+            case 1:
+                while True:
+                    if remaining_balance <= 0:
+                        break
+                    if games_played >= number_of_games:
+                        print('\nU heeft al uw gekochte speelsessies gebruikt')
+                        break
+                    print(f'\nResterende speelsessies: {number_of_games - games_played}\n')
+                    show_games_menu()
+                    try:
+                        game_choice = int(input('Uw keuze: ').strip())
+                    except ValueError:
+                        print('Ongeldige invoer. Probeer opnieuw')
+                        continue
+                    match game_choice:
+                        case 1:
+                            games_played += 1
+                            remaining_balance = play_fruitmachine(remaining_balance)
+                        case 2:
+                            games_played += 1
+                            remaining_balance = play_roulette(remaining_balance)
+                        case 0:
+                            break
+                        case _:
+                            print('Ongeldige keuze. Probeer opnieuw.')
+                            continue
+            case 2:
+                show_balance(remaining_balance)
+                continue
+            case 3:
+                show_account(salutation, date_of_birth, age)
+            case 0:
+                print('Tot ziens!\n')
+                break
+            case _:
+                print("Ongeldige keuze. Probeer opnieuw.")
+                continue
 
-    if bet_amount > 0 and remaining_balance >= bet_amount:
-        spin = random.randint(0, 36)
-
-        odd_even = 'geen' if spin == 0 else ('even' if spin % 2 == 0 else 'oneven')
-
-        if spin == 0:
-            color = 'groen'
-        elif 1 <= spin <= 18:
-            color = 'zwart' if odd_even == 'even' else 'rood'
-        else:
-           color = 'rood' if odd_even == 'even' else 'zwart'
-
-        won = False
-
-        if choice == 1 and color == 'rood':
-            won = True
-        elif choice == 2 and color == 'zwart':
-            won = True
-        elif choice == 3 and odd_even == 'even':
-            won = True
-        elif choice == 4 and odd_even == 'oneven':
-            won = True
-        profit = bet_amount * 2 if won else 0
-        remaining_balance = remaining_balance - bet_amount + profit
-        print(f"De bal valt op {color} ({spin})")
-
-        round_number += 1
-        print('Gefeliciteerd, u heeft gewonnen!' if won else 'Helaas, u heeft verloren.')
-        print(f"Uw nieuwe saldo is: €{remaining_balance:.2f}")
-
-    else:
-        print("Ongeldige invoer of onvoldoende saldo voor deze inzet")
-        continue
-print(f"Uw definitieve eindsaldo is: €{remaining_balance:.2f}")
+    print(f"Uw definitieve eindsaldo is: €{remaining_balance:.2f}")
+main()
