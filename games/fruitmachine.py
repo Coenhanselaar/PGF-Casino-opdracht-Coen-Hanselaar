@@ -1,11 +1,13 @@
 import random
 
 from games.helpers import ask_for_bet
+from rich.console import Console
+from rich.panel import Panel
 
+console = Console()
 
 #Constanten
-DIVIDER = "-"
-SYMBOLS = ('kers', 'citroen', 'ster')
+SYMBOLS = ('kers', 'citroen', 'ster', 'hart', 'bel')
 
 
 def determine_rolls():
@@ -28,35 +30,39 @@ def play_fruitmachine(balance):
 
     while True:
         if balance <= 0:
-            print('U heeft geen saldo meer. Het spel wordt beëindigd.')
+            console.print('[red]U heeft geen saldo meer. Het spel wordt beëindigd.[/red]')
             return balance
-        print(
-            'Casino de Gouden Driehoek - Fruitmachine\n'
-            f'{DIVIDER*40}\n'
-            f'\nHuidige Saldo: €{balance:.2f}\n'
+        intro_text = f'\nHuidige Saldo: €{balance:.2f}\n'
+        console.print(
+            Panel.fit(intro_text, title="Casino de Gouden Driehoek - Fruitmachine")
         )
+
         continue_playing = input('Druk op Enter om te spelen of typ "stop" om terug te gaan: ').strip().lower()
         if continue_playing == 'stop':
             return balance
         elif continue_playing != '':
-            print('Ongeldige invoer. Druk op Enter of typ "stop".')
+            console.print('[red]Ongeldige invoer. Druk op Enter of typ "stop".[/red]')
             continue
         bet_amount = ask_for_bet(balance)
         balance = balance - bet_amount
         roll_1, roll_2, roll_3 = determine_rolls()
-        print('\n')
-        print(roll_1, roll_2, roll_3)
-        print('\n')
+        result_text = f'{roll_1} | {roll_2} | {roll_3}'
+        console.print(
+            Panel.fit(result_text, title="Fruitmachine")
+        )
         payout = determine_payout(roll_1, roll_2, roll_3,bet_amount)
         balance += payout
         if payout > bet_amount:
-            print('U heeft gewonnen!')
+            balance_color = 'green'
+            console.print('[green]U heeft gewonnen![/green]\n')
         elif payout == bet_amount:
-            print('Twee gelijk. Inzet terug\n')
+            balance_color = 'yellow'
+            console.print('[yellow]Twee gelijk. Inzet terug[/yellow]\n')
         else:
-            print('U heeft verloren...')
-            '\n'
-        print(f'Uw nieuwe balans is: €{balance:.2f}\n')
+            balance_color = 'red'
+            console.print('[red]U heeft verloren...[/red]\n')
+
+        console.print(f'Uw nieuwe balans is: [{balance_color}]€{balance:.2f}[/{balance_color}]\n')
 
 
 

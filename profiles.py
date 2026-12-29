@@ -1,6 +1,10 @@
-from datetime import date
-from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME, MIN_AGE, DIVIDER
+from datetime import date, datetime
+from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME, MIN_AGE
+from rich.console import Console, Group
+from rich.table import Table
+from rich.panel import Panel
 
+console = Console()
 
 players = {}
 current_player = None
@@ -9,24 +13,20 @@ current_player = None
 def check_age(date_of_birth):
     today = date.today()
     try:
-        birth_day, birth_month, birth_year = date_of_birth.split("-")
-        birth_day = int(birth_day)
-        birth_month = int(birth_month)
-        birth_year = int(birth_year)
-        date_check = date(birth_year, birth_month, birth_day)
-        if date_check > today:
+        birthdate_value = datetime.strptime(date_of_birth, "%d-%m-%Y").date()
+        if birthdate_value > today:
             raise ValueError
     except ValueError:
-        print('Voer een geldige geboortedatum in.')
+        console.print('[red]Voer een geldige geboortedatum in.[/red]')
         return None
-    age = today.year - birth_year
-    if birth_month > today.month:
+    age = today.year - birthdate_value.year
+    if birthdate_value.month > today.month:
         age -= 1
-    elif birth_month == today.month:
-        if birth_day > today.day:
+    elif birthdate_value.month == today.month:
+        if birthdate_value.day > today.day:
             age -= 1
     if age < MIN_AGE:
-        print(f'Toegang geweigerd. U bent onder de 18.\n')
+        console.print('[red]Toegang geweigerd. U bent onder de 18.[/red]\n')
         exit(1)
     return date_of_birth, age
 
@@ -52,32 +52,34 @@ def initialize_player(total_cost):
     global players
     if len(players) == 0:
         players = create_start_players()
+    while True:
+        full_name = ask_full_name()
 
-    full_name = ask_full_name()
+        if full_name in players:
+            profile = players[full_name]
+            while True:
+                password_check = input('Voer het wachtwoord in of klik op "Enter" om terug te gaan: ')
+                if password_check == profile["wachtwoord"]:
+                    current_player = full_name
+                    console.print(f'\nU bent nu ingelogd als [cyan]{current_player}.[/cyan]\n')
+                    balance = profile["saldo"]
+                    salutation = determine_salutation(full_name, profile["gender"])
+                    welcome_text = (
 
-    if full_name in players:
-        profile = players[full_name]
-        while True:
-            password_check = input('Voer het wachtwoord in: ')
-            if password_check == profile["wachtwoord"]:
-                current_player = full_name
-                print(f'U bent nu ingelogd als {current_player}.\n')
-                break
-            else:
-                print('Onjuist wachtwoord. Probeer opnieuw.\n')
-                continue
-
-        balance = profile["saldo"]
-        salutation = determine_salutation(full_name, profile["gender"])
-        print(
-            '\n'
-            'Casino de Gouden Driehoek\n'
-            f'{DIVIDER * 25}\n'
-            f'\nWelkom terug, {salutation}!\n'
-            f'Uw huidige saldo: €{balance:.2f}\n'
-        )
-    else:
-        create_account(total_cost, full_name)
+                        f'\nWelkom terug, {salutation}!\n'
+                        f'Uw huidige saldo: €{balance:.2f}\n'
+                    )
+                    console.print()
+                    console.print(Panel.fit(welcome_text, title='Casino de Gouden Driehoek'))
+                    return
+                elif password_check == "":
+                    break
+                else:
+                    console.print('[red]Onjuist wachtwoord.[/red] Probeer opnieuw of klik op "Enter" om terug te gaan.\n')
+                    continue
+        else:
+            create_account(total_cost, full_name)
+            return
 
 
 def create_account(total_cost, name=None):
@@ -88,7 +90,7 @@ def create_account(total_cost, name=None):
         full_name = name
 
     if full_name in players:
-        print('Dit account bestaat al. Gebruik "Wissel account" om het te openen\n')
+        console.print('[red]Dit account bestaat al. Gebruik "Wissel account" om het te openen[/red]\n')
         return
 
     while True:
@@ -107,7 +109,7 @@ def create_account(total_cost, name=None):
             if not password or password != password_check:
                 raise ValueError
         except ValueError:
-            print('Wachtwoord mag niet leeg zijn en beide invoeren moeten overeenkomen.\n')
+            console.print('[red]Wachtwoord mag niet leeg zijn en beide invoeren moeten overeenkomen.[/red]\n')
             continue
         break
     while True:
@@ -116,7 +118,7 @@ def create_account(total_cost, name=None):
             if starting_budget <= total_cost + COST_PER_GAME:
                 raise ValueError
         except ValueError:
-            print(f'Ongeldige invoer of te laag startbudget. U heeft meer dan €{total_cost + COST_PER_GAME:.2f} nodig.\n')
+            console.print(f'[red]Ongeldige invoer of te laag startbudget. U heeft meer dan €{total_cost + COST_PER_GAME:.2f} nodig.[/red]\n')
             continue
         break
 
@@ -137,7 +139,7 @@ def create_account(total_cost, name=None):
         overview_costs = input('Wilt u nog een apart kostenoverzicht (Y/N)?').strip().upper()
         if overview_costs in ('Y','N'):
             break
-        print('ongeldige invoer. Kies "Y" of "N"')
+        console.print('[red]ongeldige invoer. Kies [b]"Y"[/b] of [b]"N"[/b][/red]')
     if overview_costs == 'Y':
         show_cost_overview(full_name, date_of_birth)
 
@@ -155,21 +157,17 @@ def show_welcome_message(starting_budget, total_fixed_costs, remaining_balance, 
     else:
         greeting = "Beste, "
         message = "Uw toegang is geweigerd"
-    print(
+    welcome_text = (
+        f"\n{greeting}{salutation}\n"
         '\n'
-        'Casino de Gouden Driehoek\n'
-        f'{DIVIDER * 25}\n'
-        '\n'
-        f"{greeting}{salutation}\n"
-        f'\n'
         f'Startbudget: €{starting_budget:.2f}\n'
         f'Vaste kosten: €{total_fixed_costs:.2f}\n'
         f'Saldo: €{remaining_balance:.2f}\n'
         '\n'
         f'{message}'
-        '\n'
     )
-
+    console.print()
+    console.print(Panel.fit(welcome_text, title='Casino de Gouden Driehoek'))
 
 def get_current_balance():
     return players[current_player]["saldo"]
@@ -190,38 +188,48 @@ def register_played_games(game_name):
 
 def show_account():
     profile = players[current_player]
-    print()
-    print(f'Uw naam: {profile["naam"]}')
-    print(f'Uw saldo: €{profile["saldo"]:.2f}')
-    print(f'Uw gespeelde spellen: {profile["gespeelde_spellen"]}')
-    print(f'Beschikbare spelers: {list(players.keys())}\n')
+    console.print(
+        Panel.fit(
+    f'Uw naam: {profile["naam"]}\n'
+            f'Uw saldo: €{profile["saldo"]:.2f}\n'
+            f'Uw gespeelde spellen: {profile["gespeelde_spellen"]}\n'
+            f'Beschikbare spelers: {list(players.keys())}\n'
+            ,title="Casino de Gouden Driehoek - Spelers"
+        )
+    )
 
 
 def show_all_players():
-    for naam, profiel in players.items():
-        print(f'{naam}: €{profiel["saldo"]:.2f}\n')
+    table = Table(expand=True)
+    table.add_column("Speler")
+    table.add_column("Saldo")
 
+    for naam, profiel in players.items():
+        table.add_row(naam, f'€{profiel["saldo"]:.2f}')
+    console.print(
+        Panel.fit(table, title="Casino de Gouden Driehoek - Spelers")
+    )
 
 def switch_account():
     global current_player
     if len(players) == 1:
-        print('Er is maar één account aanwezig. Wisselen is niet mogelijk\n')
+        console.print('[red]Er is maar één account aanwezig. Wisselen is niet mogelijk[/red]\n')
         return
     full_name = ask_full_name()
     if full_name == current_player:
-        print(f'U bent al ingelogd als {current_player}')
+        console.print(f'[yellow]U bent al ingelogd als {current_player}[/yellow]')
         return
     if full_name in players:
         profile = players[full_name]
         password_check = input('Voer het wachtwoord in: ')
         if password_check == profile["wachtwoord"]:
             current_player = full_name
-            print(f'U bent nu ingelogd als {current_player}.\n')
+            console.print(f'\nU bent nu ingelogd als [cyan]{current_player}.[/cyan]\n')
         else:
-            print('Onjuist wachtwoord. Account is niet gewijzigd.\n')
+            console.print('[red]Onjuist wachtwoord. Account is niet gewijzigd.[/red]\n')
             return
     else:
-        print('Account bestaat niet. Kies een geldig account.\n')
+        console.print('[red]Account bestaat niet. Kies een geldig account.[/red]\n')
 
 
 
@@ -229,13 +237,13 @@ def remove_account():
     global current_player
 
     if len(players) == 1:
-        print("Er is maar één geldig account. Verwijderen is niet mogelijk\n")
+        console.print("[red]Er is maar één geldig account. Verwijderen is niet mogelijk[/red]\n")
         return
 
     full_name = ask_full_name()
 
     if full_name not in players:
-        print("Account bestaat niet. Voer een bestaand account in\n")
+        console.print("[red]Account bestaat niet. Voer een bestaand account in[/red]\n")
         return
 
     profile = players[full_name]
@@ -243,13 +251,13 @@ def remove_account():
 
     if password_check == profile["wachtwoord"]:
         del players[full_name]
-        print(f'Account {full_name} is verwijderd.\n')
+        console.print(f'Account [cyan]{full_name}[/cyan] is verwijderd.\n')
     else:
-        print('Onjuist wachtwoord. Account is niet verwijderd.\n')
+        console.print('[red]Onjuist wachtwoord. Account is niet verwijderd.[/red]\n')
         return
 
     if full_name == current_player:
-        print('Actief account verwijderd. Log in met een ander account, of maak een account aan')
+        console.print('[red]Actief account verwijderd. Log in met een ander account, of maak een account aan[/red]')
         current_player = None
         return True
 
@@ -269,7 +277,7 @@ def create_start_players():
             "geboortedatum": "12-12-2008",
             "leeftijd": 18,
             "gender": "X",
-            "wachtwoord": "papasgeld",
+            "wachtwoord": "Papasgeld",
             "saldo": 200.00,
             "gespeelde_spellen": {}
         },
@@ -287,11 +295,21 @@ def create_start_players():
 
 def show_cost_overview(full_name, date_of_birth):
     total_cost = ENTRANCE_FEE + CONSUMPTION_COST
-    print()
-    print(f'Naam: {full_name}')
-    print(f'Geboortedatum: {date_of_birth}')
-    print(f'Entree: €{ENTRANCE_FEE:.2f}')
-    print(f'Consumptie: €{CONSUMPTION_COST:.2f}')
-    print(f'Totale vaste kosten: €{total_cost:.2f}')
-    print(f'Kosten per gestart spel: €{COST_PER_GAME:.2f}')
-    print()
+    player_info = (
+        f'\nNaam: {full_name}\n'
+        f'Geboortedatum: {date_of_birth}\n'
+    )
+    table = Table(expand=True)
+    table.add_column("Post")
+    table.add_column("Kosten")
+    table.add_row("Entree", f"€{ENTRANCE_FEE:.2f}")
+    table.add_row("Consumptie", f"€{CONSUMPTION_COST:.2f}")
+    table.add_row("Totale vaste kosten", f"€{total_cost:.2f}")
+    table.add_row("Extra kosten per gestart spel", f"€{COST_PER_GAME:.2f}")
+    console.print(
+        Panel.fit(
+            Group(player_info, table),
+            title="Casino de Gouden Driehoek - Kostenoverzicht"
+        )
+    )
+

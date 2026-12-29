@@ -3,60 +3,62 @@ from profiles import initialize_player, get_current_balance, \
 from games.roulette import play_roulette
 from games.fruitmachine import play_fruitmachine
 from games.blackjack import play_blackjack
-from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME, DIVIDER
+from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
+
+console = Console()
 
 
 def show_main_menu():
-    print(
-        '\n'
-        'Casino de Gouden Driehoek - hoofdmenu\n'
-        f'{DIVIDER * 37}\n'
-        '\n'
-        'Maak uw keuze: \n'
-        '1 - Spellen\n'
-        '2 - Saldo\n'
-        '3 - Account\n'
-        '0 - Stop\n'
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Actie")
+    table.add_row("1", "Spellen")
+    table.add_row("2", "Saldo")
+    table.add_row("3", "Account")
+    table.add_row("0", "Stop")
+    console.print(
+        Panel.fit(table, title="Casino de Gouden Driehoek - Hoofdmenu")
     )
-
 
 def show_games_menu():
-    print(
-        '\n'
-        'Casino de Gouden Driehoek - Spellen'
-        '\n'
-        f'{DIVIDER * 35}\n'
-        '\n'
-        'Maak uw keuze: \n'
-        '1 - Fruitmachine\n'
-        '2 - Roulette\n'
-        '3 - Blackjack\n'
-        '0 - Terug\n'
-
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Spel")
+    table.add_row("1", "Fruitmachine")
+    table.add_row("2", "Roulette")
+    table.add_row("3", "Blackjack")
+    table.add_row("0", "Terug")
+    console.print(
+        Panel.fit(table, title="Casino de Gouden Driehoek - Spellen")
     )
 
-
 def show_account_menu():
-    print(
-        'Casino de Gouden Driehoek - Account\n'
-        f'{DIVIDER * 35}\n'
-        '\n'
-        'Maak uw keuze:\n'
-        '1 - Toon alle accounts\n'
-        '2 - Nieuw account\n'
-        '3 - Wissel account\n'
-        '4 - Verwijder account\n'
-        '0 - Terug\n'
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Actie")
+    table.add_row("1", "Toon alle accounts")
+    table.add_row("2", "Nieuw account")
+    table.add_row("3", "Wissel account")
+    table.add_row("4", "Verwijder account")
+    table.add_row("0", "Terug")
+    console.print(
+        Panel.fit(table, title="Casino de Gouden Driehoek - Account")
     )
 
 
 def show_balance(balance):
-    print(f'Uw huidige saldo is: €{balance:.2f}')
+    console.print(f'Uw huidige saldo is: [green]€{balance:.2f}[/green]')
 
 
 def main():
-    print("\nWelkom bij Casino de Gouden Driehoek")
-    print(f'{DIVIDER * 36}\n')
+    console.print(
+        Panel.fit(
+            "[bold yellow]▲[/bold yellow] Welkom bij Casino de Gouden Driehoek [bold yellow]▲[/bold yellow]",
+        )
+    )
 
 
     total_fixed_costs = ENTRANCE_FEE + CONSUMPTION_COST
@@ -71,21 +73,21 @@ def main():
         try:
             choice = int(input('Uw keuze: ').strip())
         except ValueError:
-            print('Ongeldige invoer. Probeer opnieuw')
+            console.print('[red]Ongeldige invoer. Probeer opnieuw[/red]')
             continue
 
         match choice:
             case 1:
                 while True:
                     if remaining_balance <= COST_PER_GAME:
-                        print('U heeft onvoldoende saldo om te spelen.')
+                        console.print('[red]U heeft onvoldoende saldo om te spelen.[/red]')
                         break
 
                     show_games_menu()
                     try:
                         game_choice = int(input('Uw keuze: ').strip())
                     except ValueError:
-                        print('Ongeldige invoer. Probeer opnieuw')
+                        console.print('[red]Ongeldige invoer. Probeer opnieuw[/red]')
                         continue
                     match game_choice:
                         case 1:
@@ -109,10 +111,9 @@ def main():
                         case 0:
                             break
                         case _:
-                            print('Ongeldige keuze. Probeer opnieuw.')
+                            console.print('[red]Ongeldige keuze. Probeer opnieuw.[/red]')
                             continue
             case 2:
-                print()
                 show_balance(get_current_balance())
                 continue
             case 3:
@@ -122,7 +123,7 @@ def main():
                     try:
                         account_menu_choice = int(input('Uw keuze: ').strip())
                     except ValueError:
-                        print('Ongeldige invoer. Probeer opnieuw')
+                        console.print('[red]Ongeldige invoer. Probeer opnieuw[/red]')
                         continue
                     match account_menu_choice:
                         case 1:
@@ -143,15 +144,20 @@ def main():
                         case 0:
                             break
                         case _:
-                            print('Ongeldige keuze. Probeer opnieuw.')
+                            console.print('[red]Ongeldige keuze. Probeer opnieuw.[/red]')
                             continue
 
             case 0:
-                print('\nTot ziens!\n')
                 break
             case _:
-                print("Ongeldige keuze. Probeer opnieuw.")
+                console.print("[red]Ongeldige keuze. Probeer opnieuw.[/red]")
                 continue
+    console.print(
+        Panel.fit(
+            "\n[bold yellow]▲[/bold yellow] Bedankt voor het spelen bij Casino de Gouden Driehoek [bold yellow]▲[/bold yellow]\n"
+            f"Uw definitieve eindsaldo is: [purple]€{remaining_balance:.2f}[/purple]\n"
+            f"[b]Tot ziens![/b]\n"
+        )
+    )
 
-    print(f"Uw definitieve eindsaldo is: €{remaining_balance:.2f}")
 main()
