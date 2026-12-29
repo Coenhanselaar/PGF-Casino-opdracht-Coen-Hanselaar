@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME, MIN_AGE, DIVIDER
 
 
@@ -9,21 +9,17 @@ current_player = None
 def check_age(date_of_birth):
     today = date.today()
     try:
-        birth_day, birth_month, birth_year = date_of_birth.split("-")
-        birth_day = int(birth_day)
-        birth_month = int(birth_month)
-        birth_year = int(birth_year)
-        date_check = date(birth_year, birth_month, birth_day)
-        if date_check > today:
+        birthdate_value = datetime.strptime(date_of_birth, "%d-%m-%Y").date()
+        if birthdate_value > today:
             raise ValueError
     except ValueError:
         print('Voer een geldige geboortedatum in.')
         return None
-    age = today.year - birth_year
-    if birth_month > today.month:
+    age = today.year - birthdate_value.year
+    if birthdate_value.month > today.month:
         age -= 1
-    elif birth_month == today.month:
-        if birth_day > today.day:
+    elif birthdate_value.month == today.month:
+        if birthdate_value.day > today.day:
             age -= 1
     if age < MIN_AGE:
         print(f'Toegang geweigerd. U bent onder de 18.\n')
