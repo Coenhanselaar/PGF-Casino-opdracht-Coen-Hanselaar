@@ -5,7 +5,7 @@ from games.helpers import ask_for_bet
 
 #Constanten
 DIVIDER = "-"
-SYMBOLS = ('kers', 'citroen', 'ster')
+SYMBOLS = ('kers', 'citroen', 'ster', 'hart', 'bel')
 
 
 def determine_rolls():
