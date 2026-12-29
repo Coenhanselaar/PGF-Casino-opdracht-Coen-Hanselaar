@@ -63,7 +63,7 @@ def play_blackjack(balance):
         if balance <= 0:
             console.print('[red]U heeft geen saldo meer. Het spel wordt beëindigd.[/red]')
             return balance
-        intro_text = f'\n[purple]Plaats uw bieding![/purple]\nHuidige Saldo: €{balance:.2f}\n'
+        intro_text = f'\n[purple]Win jij van de dealer?[/purple]\nHuidige Saldo: €{balance:.2f}\n'
         console.print(
             Panel.fit(intro_text, title="Casino de Gouden Driehoek - Blackjack")
         )
