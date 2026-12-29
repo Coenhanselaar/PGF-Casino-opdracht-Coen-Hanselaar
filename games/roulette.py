@@ -1,19 +1,24 @@
 import random
 from games.helpers import ask_for_bet
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
 
-
-DIVIDER = '-'
-
+console = Console()
 
 def show_roulette_options():
-    choice = int(input(
-        'Maak uw keuze: \n'
-        '1 - rood\n'
-        '2 - zwart\n'
-        '3 - even\n'
-        '4 - oneven\n'
-        '0 - Stop met spelen\n'
-    ).strip())
+    table = Table(expand=True)
+    table.add_column("Optie")
+    table.add_column("Inzet op")
+    table.add_row("1", "Rood")
+    table.add_row("2", "Zwart")
+    table.add_row("3", "Even")
+    table.add_row("4", "Oneven")
+    table.add_row("0", "Stop met spelen")
+    console.print(
+        Panel.fit(table, title="Casino de Gouden Driehoek - Roulette")
+    )
+    choice = int(input('Maak uw keuze: ').strip())
     return choice
 
 
@@ -32,35 +37,38 @@ def determine_win(choice: int, color, odd_even):
 
 
 def play_roulette(balance):
-    print(
-        '\nCasino de Gouden driehoek - Roulette tafel')
-    print(f'{DIVIDER * 42}\n')
-    '\n'
+    console.print(
+        Panel.fit(
+            "\nWelkom aan de roulettetafel!\n",
+            title="Casino de Gouden Driehoek - Roulette"
+        )
+    )
 
     while True:
         if balance <= 0:
-            print("U heeft geen saldo meer. Het spel wordt beëindigd")
+            console.print("[red]U heeft geen saldo meer. Het spel wordt beëindigd[/red]")
             break
         try:
             choice = show_roulette_options()
         except ValueError:
-            print('Ongeldige keuze. Probeer opnieuw')
+            console.print('[red]Ongeldige keuze. Probeer opnieuw[/red]')
             continue
         match choice:
             case 0:
-                print("Tot ziens!")
+                console.print("[b]Tot ziens![/b]")
                 break
             case 1:
-                print("U kiest rood.")
+                console.print("U kiest [red]rood[/red].")
             case 2:
-                print("U kiest zwart.")
+                console.print("U kiest [bright_white]zwart[/bright_white].")
             case 3:
-                print("U kiest even.")
+                console.print("U kiest [u]even[/u].")
             case 4:
-                print("U Kiest oneven.")
+                console.print("U kiest [u]oneven[/u].")
             case _:
-                print("Ongeldige keuze. Probeer opnieuw")
+                console.print("[red]Ongeldige keuze. Probeer opnieuw[/red]")
                 continue
+            # Bright white gekozen voor zwart vanwege zwarte achtergrond console
 
         bet_amount = ask_for_bet(balance)
 
@@ -75,12 +83,29 @@ def play_roulette(balance):
         else:
             color = 'rood' if odd_even == 'even' else 'zwart'
 
+        if color == 'rood':
+            rich_color = 'red'
+        elif color == 'zwart':
+            rich_color = 'bright_white'
+        else:
+            rich_color = 'green'
+
         won = determine_win(choice, color, odd_even)
         profit = bet_amount * 2 if won else 0
         balance = balance - bet_amount + profit
-        print(f"\nDe bal valt op {color} ({spin})")
-        print('Gefeliciteerd, u heeft gewonnen!' if won else 'Helaas, u heeft verloren.')
-        '\n'
-        print(f"\nUw nieuwe saldo is: €{balance:.2f}\n")
+        if won:
+            balance_color = "green"
+            result_message = '[green]Gefeliciteerd, u heeft gewonnen![/green]'
+        else:
+            balance_color = "red"
+            result_message = '[red]Helaas, u heeft verloren.[/red]'
+
+        saldo_message = (f"\nUw nieuwe saldo is: [{balance_color}]€{balance:.2f}[/{balance_color}]\n")
+
+        result_text = (f"\nDe bal valt op [{rich_color}]{color}[/{rich_color}] ([u]{spin}[/u])")
+        console.print(
+            Panel.fit(f'{result_text}\n{result_message}\n{saldo_message}', title="Casino de Gouden Driehoek - Roulette resultaat")
+        )
+
 
     return balance
