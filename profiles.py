@@ -52,32 +52,34 @@ def initialize_player(total_cost):
     global players
     if len(players) == 0:
         players = create_start_players()
+    while True:
+        full_name = ask_full_name()
 
-    full_name = ask_full_name()
+        if full_name in players:
+            profile = players[full_name]
+            while True:
+                password_check = input('Voer het wachtwoord in of klik op "Enter" om terug te gaan: ')
+                if password_check == profile["wachtwoord"]:
+                    current_player = full_name
+                    console.print(f'\nU bent nu ingelogd als [cyan]{current_player}.[/cyan]\n')
+                    balance = profile["saldo"]
+                    salutation = determine_salutation(full_name, profile["gender"])
+                    welcome_text = (
 
-    if full_name in players:
-        profile = players[full_name]
-        while True:
-            password_check = input('Voer het wachtwoord in: ')
-            if password_check == profile["wachtwoord"]:
-                current_player = full_name
-                console.print(f'\nU bent nu ingelogd als [cyan]{current_player}.[/cyan]\n')
-                break
-            else:
-                console.print('[red]Onjuist wachtwoord. Probeer opnieuw.[/red]\n')
-                continue
-
-        balance = profile["saldo"]
-        salutation = determine_salutation(full_name, profile["gender"])
-        welcome_text = (
-
-            f'\nWelkom terug, {salutation}!\n'
-            f'Uw huidige saldo: €{balance:.2f}\n'
-        )
-        console.print()
-        console.print(Panel.fit(welcome_text, title='Casino de Gouden Driehoek'))
-    else:
-        create_account(total_cost, full_name)
+                        f'\nWelkom terug, {salutation}!\n'
+                        f'Uw huidige saldo: €{balance:.2f}\n'
+                    )
+                    console.print()
+                    console.print(Panel.fit(welcome_text, title='Casino de Gouden Driehoek'))
+                    return
+                elif password_check == "":
+                    break
+                else:
+                    console.print('[red]Onjuist wachtwoord.[/red] Probeer opnieuw of klik op "Enter" om terug te gaan.\n')
+                    continue
+        else:
+            create_account(total_cost, full_name)
+            return
 
 
 def create_account(total_cost, name=None):
@@ -294,7 +296,7 @@ def create_start_players():
 def show_cost_overview(full_name, date_of_birth):
     total_cost = ENTRANCE_FEE + CONSUMPTION_COST
     player_info = (
-        f'Naam: {full_name}\n'
+        f'\nNaam: {full_name}\n'
         f'Geboortedatum: {date_of_birth}\n'
     )
     table = Table(expand=True)

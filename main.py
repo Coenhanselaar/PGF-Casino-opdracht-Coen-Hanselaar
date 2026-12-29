@@ -148,7 +148,6 @@ def main():
                             continue
 
             case 0:
-                console.print('\n[b]Tot ziens![/b]\n')
                 break
             case _:
                 console.print("[red]Ongeldige keuze. Probeer opnieuw.[/red]")
@@ -156,7 +155,8 @@ def main():
     console.print(
         Panel.fit(
             "\n[bold yellow]▲[/bold yellow] Bedankt voor het spelen bij Casino de Gouden Driehoek [bold yellow]▲[/bold yellow]\n"
-            f"Uw definitieve eindsaldo is: [purple]€{remaining_balance:.2f}[purple]\n"
+            f"Uw definitieve eindsaldo is: [purple]€{remaining_balance:.2f}[/purple]\n"
+            f"[b]Tot ziens![/b]\n"
         )
     )
 

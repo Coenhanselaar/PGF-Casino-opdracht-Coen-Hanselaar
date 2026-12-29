@@ -54,13 +54,13 @@ def play_fruitmachine(balance):
         balance += payout
         if payout > bet_amount:
             balance_color = 'green'
-            console.print('[green]U heeft gewonnen![/green]')
+            console.print('[green]U heeft gewonnen![/green]\n')
         elif payout == bet_amount:
             balance_color = 'yellow'
             console.print('[yellow]Twee gelijk. Inzet terug[/yellow]\n')
         else:
             balance_color = 'red'
-            console.print('[red]U heeft verloren...[/red]')
+            console.print('[red]U heeft verloren...[/red]\n')
 
         console.print(f'Uw nieuwe balans is: [{balance_color}]€{balance:.2f}[/{balance_color}]\n')
 
