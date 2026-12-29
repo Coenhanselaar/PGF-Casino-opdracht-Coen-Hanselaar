@@ -1,6 +1,10 @@
 from datetime import date, datetime
 from config import ENTRANCE_FEE, CONSUMPTION_COST, COST_PER_GAME, MIN_AGE, DIVIDER
+from rich.console import Console
+from rich.table import Table
+from rich.panel import Panel
 
+console = Console()
 
 players = {}
 current_player = None
@@ -65,13 +69,13 @@ def initialize_player(total_cost):
 
         balance = profile["saldo"]
         salutation = determine_salutation(full_name, profile["gender"])
-        print(
-            '\n'
-            'Casino de Gouden Driehoek\n'
-            f'{DIVIDER * 25}\n'
+        welcome_text = (
+
             f'\nWelkom terug, {salutation}!\n'
             f'Uw huidige saldo: €{balance:.2f}\n'
         )
+        console.print()
+        console.print(Panel.fit(welcome_text, title='Casino de Gouden Driehoek'))
     else:
         create_account(total_cost, full_name)
 
@@ -151,21 +155,17 @@ def show_welcome_message(starting_budget, total_fixed_costs, remaining_balance, 
     else:
         greeting = "Beste, "
         message = "Uw toegang is geweigerd"
-    print(
+    welcome_text = (
+        f"\n{greeting}{salutation}\n"
         '\n'
-        'Casino de Gouden Driehoek\n'
-        f'{DIVIDER * 25}\n'
-        '\n'
-        f"{greeting}{salutation}\n"
-        f'\n'
         f'Startbudget: €{starting_budget:.2f}\n'
         f'Vaste kosten: €{total_fixed_costs:.2f}\n'
         f'Saldo: €{remaining_balance:.2f}\n'
         '\n'
         f'{message}'
-        '\n'
     )
-
+    console.print()
+    console.print(Panel.fit(welcome_text, title='Casino de Gouden Driehoek'))
 
 def get_current_balance():
     return players[current_player]["saldo"]
@@ -194,9 +194,15 @@ def show_account():
 
 
 def show_all_players():
-    for naam, profiel in players.items():
-        print(f'{naam}: €{profiel["saldo"]:.2f}\n')
+    table = Table(expand=True)
+    table.add_column("Speler")
+    table.add_column("Saldo")
 
+    for naam, profiel in players.items():
+        table.add_row(naam, f'€{profiel["saldo"]:.2f}')
+    console.print(
+        Panel.fit(table, title="Casino de Gouden Driehoek - Spelers")
+    )
 
 def switch_account():
     global current_player
@@ -265,7 +271,7 @@ def create_start_players():
             "geboortedatum": "12-12-2008",
             "leeftijd": 18,
             "gender": "X",
-            "wachtwoord": "papasgeld",
+            "wachtwoord": "Papasgeld",
             "saldo": 200.00,
             "gespeelde_spellen": {}
         },
